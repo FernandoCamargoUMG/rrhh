@@ -300,7 +300,7 @@ const getPaises = async () => {
 'blacklist_enabled' => true,  // Habilitar blacklist para logout
 ```
 
-### Variables de Entorno (.env)
+### Variables de Entorno .env (En este caso opcional)
 
 ```env
 JWT_SECRET=tu_clave_secreta_aqui
@@ -324,7 +324,7 @@ JWT_REFRESH_TTL=20160
 
 ## Seguridad
 
-### Mejores Prácticas:
+### Consideraciones para produccion:
 
 1. **HTTPS en Producción**: Siempre usar HTTPS para transmitir tokens
 2. **Almacenamiento Seguro**: 
