@@ -14,6 +14,7 @@ import DepartamentosPage from '@/features/departamentos/pages/DepartamentosPage.
 import MunicipiosPage from '@/features/municipios/pages/MunicipiosPage.tsx';
 import EmpresasPage from '@/features/empresas/pages/EmpresasPage.tsx';
 import ColaboradoresPage from '@/features/colaboradores/pages/ColaboradoresPage.tsx';
+import AsociacionesPage from '@/features/asociaciones/pages/AsociacionesPage.tsx';
 
 export function AppRoutes() {
   return (
@@ -83,6 +84,17 @@ export function AppRoutes() {
           <ProtectedRoute>
             <MainLayout>
               <ColaboradoresPage />
+            </MainLayout>
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/asociaciones"
+        element={
+          <ProtectedRoute>
+            <MainLayout>
+              <AsociacionesPage />
             </MainLayout>
           </ProtectedRoute>
         }
