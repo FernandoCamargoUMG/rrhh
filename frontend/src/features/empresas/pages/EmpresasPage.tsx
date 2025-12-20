@@ -1,8 +1,561 @@
-// Placeholder para EmpresasPage
+import { useState, useEffect } from 'react';
+import { empresaRepository, municipioRepository } from '@/core/infrastructure/repositories';
+import type { Empresa, Municipio, CreateEmpresaDto } from '@/core/domain/entities';
+import type { ApiError } from '@/shared/types';
+import { Alert } from '@/shared/components';
+
 export default function EmpresasPage() {
-  return (
-    <div className="min-h-screen bg-gray-50 p-8">
-      <h1 className="text-3xl font-bold text-gray-900">Empresas</h1>
-    </div>
-  );
+    const [empresas, setEmpresas] = useState<Empresa[]>([]);
+    const [municipios, setMunicipios] = useState<Municipio[]>([]);
+    const [isLoading, setIsLoading] = useState(true);
+    const [isModalOpen, setIsModalOpen] = useState(false);
+    const [editingEmpresa, setEditingEmpresa] = useState<Empresa | null>(null);
+    const [formData, setFormData] = useState<CreateEmpresaDto>({
+        nit: '',
+        razon_social: '',
+        nombre_comercial: '',
+        telefono: '',
+        email: '',
+        municipio_id: 0,
+    });
+    const [errors, setErrors] = useState<Record<string, string>>({});
+    const [isSaving, setIsSaving] = useState(false);
+    const [alert, setAlert] = useState<{
+        isOpen: boolean;
+        title: string;
+        message: string;
+        type: 'info' | 'warning' | 'error' | 'success';
+        onConfirm: () => void;
+        onCancel?: () => void;
+    }>({ isOpen: false, title: '', message: '', type: 'info', onConfirm: () => {} });
+
+    useEffect(() => {
+        loadData();
+    }, []);
+
+    const loadData = async () => {
+        try {
+            setIsLoading(true);
+            const [empresasData, municipiosData] = await Promise.all([
+                empresaRepository.getAll(),
+                municipioRepository.getAll(),
+            ]);
+            setEmpresas(empresasData);
+            setMunicipios(municipiosData);
+        } catch (error) {
+            console.error('Error al cargar datos:', error);
+        } finally {
+            setIsLoading(false);
+        }
+    };
+
+    const handleOpenModal = (empresa?: Empresa) => {
+        if (empresa) {
+            setEditingEmpresa(empresa);
+            setFormData({
+                nit: empresa.nit,
+                razon_social: empresa.razon_social,
+                nombre_comercial: empresa.nombre_comercial,
+                telefono: empresa.telefono,
+                email: empresa.email,
+                municipio_id: empresa.municipio_id,
+            });
+        } else {
+            setEditingEmpresa(null);
+            setFormData({
+                nit: '',
+                razon_social: '',
+                nombre_comercial: '',
+                telefono: '',
+                email: '',
+                municipio_id: municipios[0]?.id || 0,
+            });
+        }
+        setErrors({});
+        setIsModalOpen(true);
+    };
+
+    const handleCloseModal = () => {
+        setIsModalOpen(false);
+        setEditingEmpresa(null);
+        setFormData({
+            nit: '',
+            razon_social: '',
+            nombre_comercial: '',
+            telefono: '',
+            email: '',
+            municipio_id: 0,
+        });
+        setErrors({});
+    };
+
+    const handleSubmit = async (e: React.FormEvent) => {
+        e.preventDefault();
+        setErrors({});
+
+        // Validaciones
+        if (!formData.nit || formData.nit.trim() === '') {
+            setAlert({
+                isOpen: true,
+                title: 'Campo requerido',
+                message: 'Por favor, ingresa el NIT de la empresa',
+                type: 'warning',
+                onConfirm: () => setAlert({ ...alert, isOpen: false }),
+            });
+            return;
+        }
+
+        if (!formData.razon_social || formData.razon_social.trim() === '') {
+            setAlert({
+                isOpen: true,
+                title: 'Campo requerido',
+                message: 'Por favor, ingresa la razón social',
+                type: 'warning',
+                onConfirm: () => setAlert({ ...alert, isOpen: false }),
+            });
+            return;
+        }
+
+        if (!formData.nombre_comercial || formData.nombre_comercial.trim() === '') {
+            setAlert({
+                isOpen: true,
+                title: 'Campo requerido',
+                message: 'Por favor, ingresa el nombre comercial',
+                type: 'warning',
+                onConfirm: () => setAlert({ ...alert, isOpen: false }),
+            });
+            return;
+        }
+
+        if (!formData.telefono || formData.telefono.trim() === '') {
+            setAlert({
+                isOpen: true,
+                title: 'Campo requerido',
+                message: 'Por favor, ingresa el teléfono',
+                type: 'warning',
+                onConfirm: () => setAlert({ ...alert, isOpen: false }),
+            });
+            return;
+        }
+
+        if (!formData.email || formData.email.trim() === '') {
+            setAlert({
+                isOpen: true,
+                title: 'Campo requerido',
+                message: 'Por favor, ingresa el email',
+                type: 'warning',
+                onConfirm: () => setAlert({ ...alert, isOpen: false }),
+            });
+            return;
+        }
+
+        // Validar formato de email
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailRegex.test(formData.email)) {
+            setAlert({
+                isOpen: true,
+                title: 'Email inválido',
+                message: 'Por favor, ingresa un email válido (ejemplo: correo@dominio.com)',
+                type: 'warning',
+                onConfirm: () => setAlert({ ...alert, isOpen: false }),
+            });
+            return;
+        }
+
+        if (!formData.municipio_id || formData.municipio_id === 0) {
+            setAlert({
+                isOpen: true,
+                title: 'Campo requerido',
+                message: 'Por favor, selecciona un municipio específico',
+                type: 'warning',
+                onConfirm: () => setAlert({ ...alert, isOpen: false }),
+            });
+            return;
+        }
+
+        setIsSaving(true);
+
+        try {
+            if (editingEmpresa) {
+                await empresaRepository.update(editingEmpresa.id, formData);
+            } else {
+                await empresaRepository.create(formData);
+            }
+            await loadData();
+            handleCloseModal();
+        } catch (error) {
+            const apiError = error as ApiError;
+            if (apiError.errors) {
+                const formattedErrors: Record<string, string> = {};
+                Object.entries(apiError.errors).forEach(([key, messages]) => {
+                    formattedErrors[key] = messages[0];
+                });
+                setErrors(formattedErrors);
+            } else {
+                setErrors({ general: apiError.message || 'Error al guardar la empresa' });
+            }
+        } finally {
+            setIsSaving(false);
+        }
+    };
+
+    const handleDelete = async (id: number) => {
+        setAlert({
+            isOpen: true,
+            title: '¿Confirmar eliminación?',
+            message: '¿Estás seguro de eliminar esta empresa? Esta acción no se puede deshacer.',
+            type: 'error',
+            onConfirm: async () => {
+                setAlert({ ...alert, isOpen: false });
+                try {
+                    await empresaRepository.delete(id);
+                    await loadData();
+                } catch (error) {
+                    const apiError = error as ApiError;
+                    setAlert({
+                        isOpen: true,
+                        title: 'Error',
+                        message: apiError.message || 'Error al eliminar la empresa',
+                        type: 'error',
+                        onConfirm: () => setAlert({ ...alert, isOpen: false }),
+                    });
+                }
+            },
+            onCancel: () => setAlert({ ...alert, isOpen: false }),
+        });
+    };
+
+    return (
+        <div>
+            {/* Header */}
+            <div className="flex items-center justify-between mb-6">
+                <div>
+                    <h1 className="text-3xl font-bold" style={{ color: '#e5e5e5' }}>
+                        Empresas
+                    </h1>
+                    <p className="mt-1" style={{ color: '#a3a3a3' }}>
+                        Gestión de empresas registradas
+                    </p>
+                </div>
+                <button
+                    onClick={() => handleOpenModal()}
+                    className="flex items-center gap-2 px-4 py-2 bg-primary-600 hover:bg-primary-700 text-white rounded-lg transition-colors"
+                    disabled={municipios.length === 0}
+                >
+                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+                    </svg>
+                    Agregar Empresa
+                </button>
+            </div>
+
+            {/* Tabla */}
+            <div
+                className="rounded-xl overflow-hidden"
+                style={{ backgroundColor: '#1a1a1a', borderWidth: '1px', borderColor: '#2a2a2a' }}
+            >
+                {isLoading ? (
+                    <div className="flex items-center justify-center py-12">
+                        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary-600"></div>
+                    </div>
+                ) : empresas.length === 0 ? (
+                    <div className="text-center py-12">
+                        <p style={{ color: '#a3a3a3' }}>No hay empresas registradas</p>
+                    </div>
+                ) : (
+                    <table className="w-full">
+                        <thead style={{ backgroundColor: '#141414', borderBottom: '1px solid #2a2a2a' }}>
+                            <tr>
+                                <th className="px-6 py-3 text-left text-sm font-medium" style={{ color: '#e5e5e5' }}>
+                                    NIT
+                                </th>
+                                <th className="px-6 py-3 text-left text-sm font-medium" style={{ color: '#e5e5e5' }}>
+                                    Razón Social
+                                </th>
+                                <th className="px-6 py-3 text-left text-sm font-medium" style={{ color: '#e5e5e5' }}>
+                                    Nombre Comercial
+                                </th>
+                                <th className="px-6 py-3 text-left text-sm font-medium" style={{ color: '#e5e5e5' }}>
+                                    Municipio
+                                </th>
+                                <th className="px-6 py-3 text-right text-sm font-medium" style={{ color: '#e5e5e5' }}>
+                                    Acciones
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {empresas.map((empresa, index) => (
+                                <tr
+                                    key={empresa.id}
+                                    style={{
+                                        borderBottom: index < empresas.length - 1 ? '1px solid #2a2a2a' : 'none',
+                                    }}
+                                >
+                                    <td className="px-6 py-4 text-sm" style={{ color: '#e5e5e5' }}>
+                                        {empresa.nit}
+                                    </td>
+                                    <td className="px-6 py-4 text-sm" style={{ color: '#e5e5e5' }}>
+                                        {empresa.razon_social}
+                                    </td>
+                                    <td className="px-6 py-4 text-sm" style={{ color: '#a3a3a3' }}>
+                                        {empresa.nombre_comercial}
+                                    </td>
+                                    <td className="px-6 py-4 text-sm" style={{ color: '#a3a3a3' }}>
+                                        {empresa.municipio?.nombre || 'N/A'}
+                                    </td>
+                                    <td className="px-6 py-4 text-right">
+                                        <div className="flex items-center justify-end gap-2">
+                                            <button
+                                                onClick={() => handleOpenModal(empresa)}
+                                                className="p-2 rounded-lg transition-colors"
+                                                style={{ color: '#0ea5e9' }}
+                                                onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#1a1a1a')}
+                                                onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'transparent')}
+                                            >
+                                                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path
+                                                        strokeLinecap="round"
+                                                        strokeLinejoin="round"
+                                                        strokeWidth={2}
+                                                        d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
+                                                    />
+                                                </svg>
+                                            </button>
+                                            <button
+                                                onClick={() => handleDelete(empresa.id)}
+                                                className="p-2 rounded-lg transition-colors"
+                                                style={{ color: '#ef4444' }}
+                                                onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#1a1a1a')}
+                                                onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'transparent')}
+                                            >
+                                                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path
+                                                        strokeLinecap="round"
+                                                        strokeLinejoin="round"
+                                                        strokeWidth={2}
+                                                        d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+                                                    />
+                                                </svg>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                )}
+            </div>
+
+            {/* Modal */}
+            {isModalOpen && (
+                <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
+                    <div
+                        className="w-full max-w-2xl rounded-xl p-6 max-h-[90vh] overflow-y-auto"
+                        style={{ backgroundColor: '#1a1a1a', borderWidth: '1px', borderColor: '#2a2a2a' }}
+                    >
+                        <h2 className="text-2xl font-bold mb-4" style={{ color: '#e5e5e5' }}>
+                            {editingEmpresa ? 'Editar Empresa' : 'Agregar Empresa'}
+                        </h2>
+
+                        <form onSubmit={handleSubmit} className="space-y-4">
+                            {errors.general && (
+                                <div
+                                    className="px-4 py-3 rounded-lg text-sm"
+                                    style={{
+                                        backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                                        borderWidth: '1px',
+                                        borderColor: 'rgba(239, 68, 68, 0.2)',
+                                        color: '#ef4444',
+                                    }}
+                                >
+                                    {errors.general}
+                                </div>
+                            )}
+
+                            <div className="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label className="block text-sm font-medium mb-2" style={{ color: '#e5e5e5' }}>
+                                        NIT
+                                    </label>
+                                    <input
+                                        type="text"
+                                        value={formData.nit}
+                                        onChange={(e) => setFormData({ ...formData, nit: e.target.value })}
+                                        className="w-full px-4 py-2 rounded-lg border focus:outline-none focus:ring-2 focus:ring-primary-600"
+                                        style={{
+                                            backgroundColor: '#141414',
+                                            color: '#e5e5e5',
+                                            borderColor: errors.nit ? '#ef4444' : '#2a2a2a',
+                                        }}
+                                        placeholder="123456789-0"
+                                        disabled={isSaving}
+                                    />
+                                    {errors.nit && (
+                                        <p className="mt-1 text-sm" style={{ color: '#ef4444' }}>
+                                            {errors.nit}
+                                        </p>
+                                    )}
+                                </div>
+
+                                <div>
+                                    <label className="block text-sm font-medium mb-2" style={{ color: '#e5e5e5' }}>
+                                        Teléfono
+                                    </label>
+                                    <input
+                                        type="text"
+                                        value={formData.telefono}
+                                        onChange={(e) => setFormData({ ...formData, telefono: e.target.value })}
+                                        className="w-full px-4 py-2 rounded-lg border focus:outline-none focus:ring-2 focus:ring-primary-600"
+                                        style={{
+                                            backgroundColor: '#141414',
+                                            color: '#e5e5e5',
+                                            borderColor: errors.telefono ? '#ef4444' : '#2a2a2a',
+                                        }}
+                                        placeholder="(Código de país) Número de teléfono"
+                                        disabled={isSaving}
+                                    />
+                                    {errors.telefono && (
+                                        <p className="mt-1 text-sm" style={{ color: '#ef4444' }}>
+                                            {errors.telefono}
+                                        </p>
+                                    )}
+                                </div>
+                            </div>
+
+                            <div>
+                                <label className="block text-sm font-medium mb-2" style={{ color: '#e5e5e5' }}>
+                                    Razón Social
+                                </label>
+                                <input
+                                    type="text"
+                                    value={formData.razon_social}
+                                    onChange={(e) => setFormData({ ...formData, razon_social: e.target.value })}
+                                    className="w-full px-4 py-2 rounded-lg border focus:outline-none focus:ring-2 focus:ring-primary-600"
+                                    style={{
+                                        backgroundColor: '#141414',
+                                        color: '#e5e5e5',
+                                        borderColor: errors.razon_social ? '#ef4444' : '#2a2a2a',
+                                    }}
+                                    placeholder="Empresa S.A."
+                                    disabled={isSaving}
+                                />
+                                {errors.razon_social && (
+                                    <p className="mt-1 text-sm" style={{ color: '#ef4444' }}>
+                                        {errors.razon_social}
+                                    </p>
+                                )}
+                            </div>
+
+                            <div>
+                                <label className="block text-sm font-medium mb-2" style={{ color: '#e5e5e5' }}>
+                                    Nombre Comercial
+                                </label>
+                                <input
+                                    type="text"
+                                    value={formData.nombre_comercial}
+                                    onChange={(e) => setFormData({ ...formData, nombre_comercial: e.target.value })}
+                                    className="w-full px-4 py-2 rounded-lg border focus:outline-none focus:ring-2 focus:ring-primary-600"
+                                    style={{
+                                        backgroundColor: '#141414',
+                                        color: '#e5e5e5',
+                                        borderColor: errors.nombre_comercial ? '#ef4444' : '#2a2a2a',
+                                    }}
+                                    placeholder="Mi Empresa"
+                                    disabled={isSaving}
+                                />
+                                {errors.nombre_comercial && (
+                                    <p className="mt-1 text-sm" style={{ color: '#ef4444' }}>
+                                        {errors.nombre_comercial}
+                                    </p>
+                                )}
+                            </div>
+
+                            <div>
+                                <label className="block text-sm font-medium mb-2" style={{ color: '#e5e5e5' }}>
+                                    Email
+                                </label>
+                                <input
+                                    type="email"
+                                    value={formData.email}
+                                    onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                                    className="w-full px-4 py-2 rounded-lg border focus:outline-none focus:ring-2 focus:ring-primary-600"
+                                    style={{
+                                        backgroundColor: '#141414',
+                                        color: '#e5e5e5',
+                                        borderColor: errors.email ? '#ef4444' : '#2a2a2a',
+                                    }}
+                                    placeholder="contacto@empresa.com"
+                                    disabled={isSaving}
+                                />
+                                {errors.email && (
+                                    <p className="mt-1 text-sm" style={{ color: '#ef4444' }}>
+                                        {errors.email}
+                                    </p>
+                                )}
+                            </div>
+
+                            <div>
+                                <label className="block text-sm font-medium mb-2" style={{ color: '#e5e5e5' }}>
+                                    Municipio
+                                </label>
+                                <select
+                                    value={formData.municipio_id}
+                                    onChange={(e) => setFormData({ ...formData, municipio_id: Number(e.target.value) })}
+                                    className="w-full px-4 py-2 rounded-lg border focus:outline-none focus:ring-2 focus:ring-primary-600"
+                                    style={{
+                                        backgroundColor: '#141414',
+                                        color: '#e5e5e5',
+                                        borderColor: errors.municipio_id ? '#ef4444' : '#2a2a2a',
+                                    }}
+                                    disabled={isSaving}
+                                >
+                                    <option value="">Selecciona un municipio</option>
+                                    {municipios.map((municipio) => (
+                                        <option key={municipio.id} value={municipio.id}>
+                                            {municipio.nombre}
+                                        </option>
+                                    ))}
+                                </select>
+                                {errors.municipio_id && (
+                                    <p className="mt-1 text-sm" style={{ color: '#ef4444' }}>
+                                        {errors.municipio_id}
+                                    </p>
+                                )}
+                            </div>
+
+                            <div className="flex gap-3 pt-4">
+                                <button
+                                    type="button"
+                                    onClick={handleCloseModal}
+                                    className="flex-1 px-4 py-2 rounded-lg border transition-colors"
+                                    style={{ borderColor: '#2a2a2a', color: '#e5e5e5' }}
+                                    disabled={isSaving}
+                                >
+                                    Cancelar
+                                </button>
+                                <button
+                                    type="submit"
+                                    className="flex-1 px-4 py-2 bg-primary-600 hover:bg-primary-700 text-white rounded-lg transition-colors disabled:opacity-50"
+                                    disabled={isSaving}
+                                >
+                                    {isSaving ? 'Guardando...' : editingEmpresa ? 'Actualizar' : 'Crear'}
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            )}
+
+            <Alert
+                isOpen={alert.isOpen}
+                title={alert.title}
+                message={alert.message}
+                type={alert.type}
+                onConfirm={alert.onConfirm}
+                onCancel={alert.onCancel}
+                confirmText="Aceptar"
+                cancelText="Cancelar"
+            />
+        </div>
+    );
 }
