@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { colaboradorRepository, empresaRepository } from '@/core/infrastructure/repositories';
+import { colaboradorRepository } from '@/core/infrastructure/repositories';
 import type { Colaborador, Empresa } from '@/core/domain/entities';
 
 interface ColaboradorConEmpresas extends Colaborador {
@@ -190,7 +190,7 @@ export default function AsociacionesPage() {
                             </tr>
                         </thead>
                         <tbody>
-                            {filteredColaboradores.map((colaborador, index) => (
+                            {filteredColaboradores.map((colaborador) => (
                                 <>
                                     <tr
                                         key={colaborador.id}

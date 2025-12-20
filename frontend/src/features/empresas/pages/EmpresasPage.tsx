@@ -226,30 +226,31 @@ export default function EmpresasPage() {
     };
 
     return (
-        <div>
+        <div className="px-4 sm:px-0">
             {/* Header */}
-            <div className="flex items-center justify-between mb-6">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
                 <div>
-                    <h1 className="text-3xl font-bold" style={{ color: '#e5e5e5' }}>
+                    <h1 className="text-2xl sm:text-3xl font-bold" style={{ color: '#e5e5e5' }}>
                         Empresas
                     </h1>
-                    <p className="mt-1" style={{ color: '#a3a3a3' }}>
+                    <p className="mt-1 text-sm sm:text-base" style={{ color: '#a3a3a3' }}>
                         Gestión de empresas registradas
                     </p>
                 </div>
                 <button
                     onClick={() => handleOpenModal()}
-                    className="flex items-center gap-2 px-4 py-2 bg-primary-600 hover:bg-primary-700 text-white rounded-lg transition-colors"
+                    className="flex items-center justify-center gap-2 px-4 py-2 bg-primary-600 hover:bg-primary-700 text-white rounded-lg transition-colors whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed"
                     disabled={municipios.length === 0}
                 >
                     <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
                     </svg>
-                    Agregar Empresa
+                    <span className="hidden sm:inline">Agregar Empresa</span>
+                    <span className="sm:hidden">Agregar</span>
                 </button>
             </div>
 
-            {/* Tabla */}
+            {/* Tabla - Desktop / Cards - Mobile */}
             <div
                 className="rounded-xl overflow-hidden"
                 style={{ backgroundColor: '#1a1a1a', borderWidth: '1px', borderColor: '#2a2a2a' }}
@@ -263,54 +264,110 @@ export default function EmpresasPage() {
                         <p style={{ color: '#a3a3a3' }}>No hay empresas registradas</p>
                     </div>
                 ) : (
-                    <table className="w-full">
-                        <thead style={{ backgroundColor: '#141414', borderBottom: '1px solid #2a2a2a' }}>
-                            <tr>
-                                <th className="px-6 py-3 text-left text-sm font-medium" style={{ color: '#e5e5e5' }}>
-                                    NIT
-                                </th>
-                                <th className="px-6 py-3 text-left text-sm font-medium" style={{ color: '#e5e5e5' }}>
-                                    Razón Social
-                                </th>
-                                <th className="px-6 py-3 text-left text-sm font-medium" style={{ color: '#e5e5e5' }}>
-                                    Nombre Comercial
-                                </th>
-                                <th className="px-6 py-3 text-left text-sm font-medium" style={{ color: '#e5e5e5' }}>
-                                    Municipio
-                                </th>
-                                <th className="px-6 py-3 text-right text-sm font-medium" style={{ color: '#e5e5e5' }}>
-                                    Acciones
-                                </th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {empresas.map((empresa, index) => (
-                                <tr
-                                    key={empresa.id}
-                                    style={{
-                                        borderBottom: index < empresas.length - 1 ? '1px solid #2a2a2a' : 'none',
-                                    }}
-                                >
-                                    <td className="px-6 py-4 text-sm" style={{ color: '#e5e5e5' }}>
-                                        {empresa.nit}
-                                    </td>
-                                    <td className="px-6 py-4 text-sm" style={{ color: '#e5e5e5' }}>
-                                        {empresa.razon_social}
-                                    </td>
-                                    <td className="px-6 py-4 text-sm" style={{ color: '#a3a3a3' }}>
-                                        {empresa.nombre_comercial}
-                                    </td>
-                                    <td className="px-6 py-4 text-sm" style={{ color: '#a3a3a3' }}>
-                                        {empresa.municipio?.nombre || 'N/A'}
-                                    </td>
-                                    <td className="px-6 py-4 text-right">
-                                        <div className="flex items-center justify-end gap-2">
+                    <>
+                        {/* Vista Desktop - Tabla */}
+                        <div className="hidden lg:block overflow-x-auto">
+                            <table className="w-full">
+                                <thead style={{ backgroundColor: '#141414', borderBottom: '1px solid #2a2a2a' }}>
+                                    <tr>
+                                        <th className="px-6 py-3 text-left text-sm font-medium" style={{ color: '#e5e5e5' }}>
+                                            NIT
+                                        </th>
+                                        <th className="px-6 py-3 text-left text-sm font-medium" style={{ color: '#e5e5e5' }}>
+                                            Razón Social
+                                        </th>
+                                        <th className="px-6 py-3 text-left text-sm font-medium" style={{ color: '#e5e5e5' }}>
+                                            Nombre Comercial
+                                        </th>
+                                        <th className="px-6 py-3 text-left text-sm font-medium" style={{ color: '#e5e5e5' }}>
+                                            Municipio
+                                        </th>
+                                        <th className="px-6 py-3 text-right text-sm font-medium" style={{ color: '#e5e5e5' }}>
+                                            Acciones
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {empresas.map((empresa, index) => (
+                                        <tr
+                                            key={empresa.id}
+                                            style={{
+                                                borderBottom: index < empresas.length - 1 ? '1px solid #2a2a2a' : 'none',
+                                            }}
+                                        >
+                                            <td className="px-6 py-4 text-sm" style={{ color: '#e5e5e5' }}>
+                                                {empresa.nit}
+                                            </td>
+                                            <td className="px-6 py-4 text-sm" style={{ color: '#e5e5e5' }}>
+                                                {empresa.razon_social}
+                                            </td>
+                                            <td className="px-6 py-4 text-sm" style={{ color: '#a3a3a3' }}>
+                                                {empresa.nombre_comercial}
+                                            </td>
+                                            <td className="px-6 py-4 text-sm" style={{ color: '#a3a3a3' }}>
+                                                {empresa.municipio?.nombre || 'N/A'}
+                                            </td>
+                                            <td className="px-6 py-4 text-right">
+                                                <div className="flex items-center justify-end gap-2">
+                                                    <button
+                                                        onClick={() => handleOpenModal(empresa)}
+                                                        className="p-2 rounded-lg transition-colors"
+                                                        style={{ color: '#0ea5e9' }}
+                                                        onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#1a1a1a')}
+                                                        onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'transparent')}
+                                                    >
+                                                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                            <path
+                                                                strokeLinecap="round"
+                                                                strokeLinejoin="round"
+                                                                strokeWidth={2}
+                                                                d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
+                                                            />
+                                                        </svg>
+                                                    </button>
+                                                    <button
+                                                        onClick={() => handleDelete(empresa.id)}
+                                                        className="p-2 rounded-lg transition-colors"
+                                                        style={{ color: '#ef4444' }}
+                                                        onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#1a1a1a')}
+                                                        onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'transparent')}
+                                                    >
+                                                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                            <path
+                                                                strokeLinecap="round"
+                                                                strokeLinejoin="round"
+                                                                strokeWidth={2}
+                                                                d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+                                                            />
+                                                        </svg>
+                                                    </button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
+
+                        {/* Vista Mobile/Tablet - Cards */}
+                        <div className="lg:hidden divide-y divide-gray-800">
+                            {empresas.map((empresa) => (
+                                <div key={empresa.id} className="p-4">
+                                    <div className="flex justify-between items-start mb-3">
+                                        <div className="flex-1 min-w-0">
+                                            <h3 className="text-base font-semibold truncate" style={{ color: '#e5e5e5' }}>
+                                                {empresa.nombre_comercial}
+                                            </h3>
+                                            <p className="text-sm mt-1" style={{ color: '#a3a3a3' }}>
+                                                {empresa.razon_social}
+                                            </p>
+                                        </div>
+                                        <div className="flex items-center gap-1 ml-2">
                                             <button
                                                 onClick={() => handleOpenModal(empresa)}
                                                 className="p-2 rounded-lg transition-colors"
                                                 style={{ color: '#0ea5e9' }}
-                                                onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#1a1a1a')}
-                                                onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'transparent')}
+                                                title="Editar"
                                             >
                                                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                     <path
@@ -325,8 +382,7 @@ export default function EmpresasPage() {
                                                 onClick={() => handleDelete(empresa.id)}
                                                 className="p-2 rounded-lg transition-colors"
                                                 style={{ color: '#ef4444' }}
-                                                onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#1a1a1a')}
-                                                onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'transparent')}
+                                                title="Eliminar"
                                             >
                                                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                     <path
@@ -338,11 +394,38 @@ export default function EmpresasPage() {
                                                 </svg>
                                             </button>
                                         </div>
-                                    </td>
-                                </tr>
+                                    </div>
+                                    <div className="space-y-1 text-sm">
+                                        <div className="flex items-center gap-2">
+                                            <svg className="w-4 h-4 flex-shrink-0" style={{ color: '#a3a3a3' }} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                                            </svg>
+                                            <span style={{ color: '#a3a3a3' }}>NIT: {empresa.nit}</span>
+                                        </div>
+                                        <div className="flex items-center gap-2">
+                                            <svg className="w-4 h-4 flex-shrink-0" style={{ color: '#a3a3a3' }} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                                            </svg>
+                                            <span className="truncate" style={{ color: '#a3a3a3' }}>{empresa.municipio?.nombre || 'N/A'}</span>
+                                        </div>
+                                        <div className="flex items-center gap-2">
+                                            <svg className="w-4 h-4 flex-shrink-0" style={{ color: '#a3a3a3' }} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
+                                            </svg>
+                                            <span style={{ color: '#a3a3a3' }}>{empresa.telefono}</span>
+                                        </div>
+                                        <div className="flex items-center gap-2">
+                                            <svg className="w-4 h-4 flex-shrink-0" style={{ color: '#a3a3a3' }} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                                            </svg>
+                                            <span className="truncate" style={{ color: '#a3a3a3' }}>{empresa.email}</span>
+                                        </div>
+                                    </div>
+                                </div>
                             ))}
-                        </tbody>
-                    </table>
+                        </div>
+                    </>
                 )}
             </div>
 
