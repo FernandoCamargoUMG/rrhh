@@ -8,3 +8,4 @@ export { Select } from './Select';
 export { Card } from './Card';
 export { Table } from './Table';
 export { Modal } from './Modal';
+export { Alert } from './Alert';
