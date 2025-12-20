@@ -5,6 +5,7 @@
 
 export * from './authRepository';
 export * from './paisRepository';
+export * from './departamentoRepository';
+export * from './municipioRepository';
+export * from './empresaRepository';
 export * from './colaboradorRepository';
-
-// Los demás repositorios se exportarán aquí cuando se creen

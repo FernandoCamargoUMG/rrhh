@@ -4,6 +4,7 @@
  */
 
 import type { ApiError } from '@/shared/types';
+import { storageService, STORAGE_KEYS } from '@/core/infrastructure/storage/sessionStorage';
 
 export interface HttpClientConfig {
   baseURL: string;
@@ -32,7 +33,7 @@ class HttpClient {
   }
 
   private getHeaders(customHeaders?: Record<string, string>): Record<string, string> {
-    const token = localStorage.getItem('access_token');
+    const token = storageService.getItem<string>(STORAGE_KEYS.ACCESS_TOKEN);
     const headers = { ...this.defaultHeaders, ...customHeaders };
 
     if (token) {

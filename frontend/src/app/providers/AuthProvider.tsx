@@ -5,7 +5,7 @@
 
 import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { authRepository } from '@/core/infrastructure/repositories';
-import { storageService, STORAGE_KEYS } from '@/core/infrastructure/storage/localStorage';
+import { storageService, STORAGE_KEYS } from '@/core/infrastructure/storage/sessionStorage';
 import type { AuthUser, LoginCredentials, RegisterData } from '@/shared/types';
 
 interface AuthContextType {
