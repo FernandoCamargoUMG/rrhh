@@ -1,9 +1,9 @@
 /** @type {import('tailwindcss').Config} */
-export default {
-    content: [
-        "./index.html",
-        "./src/**/*.{js,ts,jsx,tsx}",
-    ],
+module.exports = {
+  content: [
+    "./index.html",
+    "./src/**/*.{js,ts,jsx,tsx}",
+  ],
   darkMode: 'class',
   theme: {
     extend: {
@@ -31,3 +31,9 @@ export default {
           800: '#075985',
           900: '#0c4a6e',
           950: '#082f49',
+        }
+      }
+    }
+  },
+  plugins: [],
+}
