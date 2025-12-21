@@ -1,233 +1,69 @@
-<div align="center">
+# Sistema de Gestión de Recursos Humanos (RRHH)
 
-# 👥 Sistema de Gestión de Recursos Humanos
+## Resumen del Sistema
 
-### Plataforma completa para administración de colaboradores y empresas
+Sistema de gestión de recursos humanos que permite administrar empresas, colaboradores y sus asociaciones. El sistema incluye:
 
-[![Laravel](https://img.shields.io/badge/Laravel-12.x-FF2D20?style=for-the-badge&logo=laravel&logoColor=white)](https://laravel.com)
-[![React](https://img.shields.io/badge/React-18.x-61DAFB?style=for-the-badge&logo=react&logoColor=black)](https://reactjs.org)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org)
-[![React Native](https://img.shields.io/badge/React_Native-Latest-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)](https://reactnative.dev)
-[![MySQL](https://img.shields.io/badge/MySQL-8.0-4479A1?style=for-the-badge&logo=mysql&logoColor=white)](https://www.mysql.com)
+- **Backend API REST**: Desarrollado con Laravel 12, proporciona endpoints para la gestión completa de países, departamentos, municipios, empresas y colaboradores.
+- **Panel Web Administrativo**: Aplicación React con TypeScript que ofrece una interfaz completa para administradores con 8 módulos de gestión.
+- **Aplicación Móvil**: App React Native con Expo para el registro y gestión de colaboradores desde dispositivos móviles.
 
-</div>
+### Características Principales
 
----
+- Gestión jerárquica de geografía (País → Departamento → Municipio)
+- Administración completa de empresas con información fiscal y ubicación
+- Gestión de colaboradores con validaciones de datos
+- Asociación múltiple de colaboradores con empresas
+- Autenticación JWT para seguridad en todas las plataformas
+- Diseño responsive en web y nativo en móvil
+- Arquitectura limpia y modular en todos los componentes
 
-## 📋 Tabla de Contenidos
+## Arquitectura del Sistema
 
-- [Descripción](#-descripción)
-- [Características](#-características)
-- [Stack Tecnológico](#-stack-tecnológico)
-- [Modelo de Datos](#-modelo-de-datos)
-- [Instalación](#-instalación)
-- [API Endpoints](#-api-endpoints)
-- [Progreso del Proyecto](#-progreso-del-proyecto)
-- [Contribuir](#-contribuir)
+```
+rrhh/
+├── backend/          # API Laravel 12 + MySQL
+├── frontend/         # Panel Web React + TypeScript + Vite
+└── mobileapp/        # App móvil React Native + Expo
+```
 
----
-
-## 📖 Descripción
-
-Sistema integral de gestión de **colaboradores y empresas** para el departamento de Recursos Humanos. Permite mantener información geográfica jerárquica (países, departamentos, municipios), gestionar empresas con sus datos fiscales y operativos, y administrar colaboradores con la capacidad de asociarlos a múltiples empresas mediante relaciones **muchos-a-muchos**.
-
-### 🎯 Propósito
-
-Facilitar el registro, seguimiento y administración de:
-- 🌍 Información geográfica (Países → Departamentos → Municipios)
-- 🏢 Empresas con datos completos (NIT, razón social, contacto, ubicación)
-- 👤 Colaboradores con perfil completo
-- 🔗 Relaciones colaborador-empresa (un colaborador puede trabajar en varias empresas)
-
----
-
-## ✨ Características
-
-### 🔧 Funcionalidades Principales
-
-| Módulo | Descripción |
-|--------|-------------|
-| **🌎 Países** | Registro y gestión de países |
-| **🏛️ Departamentos** | Estados/provincias vinculados a países |
-| **🏘️ Municipios** | Ciudades/municipios vinculados a departamentos |
-| **🏢 Empresas** | Gestión completa con NIT, razón social, nombre comercial, contacto |
-| **👥 Colaboradores** | Perfiles de empleados con datos personales y de contacto |
-| **🔗 Asociaciones** | Vinculación flexible colaborador ↔ empresa (muchos a muchos) |
-
-### 🎨 Interfaces
-
-- **💻 Panel Web Administrativo**: Gestión completa del sistema (React + TypeScript)
-- **📱 Aplicación Móvil**: Registro rápido de colaboradores (React Native)
-- **🔌 API RESTful**: Backend robusto con Laravel 12
-
----
-
-## 🛠️ Stack Tecnológico
+## Requisitos del Sistema
 
 ### Backend
-```
-🐘 PHP 8.2+
-🎯 Laravel 12.x
-🔐 Laravel Sanctum (Autenticación API)
-📊 Eloquent ORM
-```
+- PHP 8.2 o superior
+- Composer 2.x
+- MySQL 8.0 o superior
+- Extensiones PHP: PDO, mbstring, OpenSSL, JSON
 
 ### Frontend Web
-```
-⚛️ React 18
-📘 TypeScript 5
-⚡ Vite (Build Tool)
-```
+- Node.js 18.x o superior
+- npm 9.x o superior
 
-### Aplicación Móvil
-```
-📱 React Native
-🚀 Expo (Recomendado)
-```
+### App Móvil
+- Node.js 18.x o superior
+- Expo CLI
+- Android Studio (para emulador Android) o Xcode (para iOS)
+- Dispositivo físico con Expo Go instalado (opcional)
 
-### Base de Datos
-```
-🗄️ MySQL 8.0+
-```
+## Instalación
 
-### Herramientas de Desarrollo
-```
-📦 Composer (Dependencias PHP)
-📦 npm/yarn (Dependencias JavaScript)
-🔄 Git (Control de versiones)
-```
-
-## Modelo de Datos (Diagrama Entidad-Relación)
-
-```mermaid
-erDiagram
-    PAIS {
-        int id PK
-        string nombre
-    }
-    DEPARTAMENTO {
-        int id PK
-        string nombre
-        int pais_id FK
-    }
-    MUNICIPIO {
-        int id PK
-        string nombre
-        int departamento_id FK
-    }
-    EMPRESA {
-        int id PK
-        string nit UK
-        string razon_social
-        string nombre_comercial
-        string telefono
-        string email
-        int municipio_id FK
-    }
-    COLABORADOR {
-        int id PK
-        string nombre_completo
-        int edad
-        string telefono
-        string email
-    }
-    COLABORADOR_EMPRESA {
-        int colaborador_id PK, FK
-        int empresa_id PK, FK
-    }
-
-    PAIS ||--o{ DEPARTAMENTO : "contiene"
-    DEPARTAMENTO ||--o{ MUNICIPIO : "contiene"
-    MUNICIPIO ||--o{ EMPRESA : "ubicada_en"
-    EMPRESA }|--|{ COLABORADOR_EMPRESA : "tiene"
-    COLABORADOR }|--|{ COLABORADOR_EMPRESA : "pertenece_a"
-```
-
-### 📊 Estructura de Tablas
-
-#### 🌍 Tabla: `paises`
-| Campo | Tipo | Descripción |
-|-------|------|-------------|
-| `id` | bigint | Clave primaria |
-| `nombre` | varchar(100) | Nombre del país |
-| `created_at` | timestamp | Fecha de creación |
-| `updated_at` | timestamp | Fecha de actualización |
-
-#### 🏛️ Tabla: `departamentos`
-| Campo | Tipo | Descripción |
-|-------|------|-------------|
-| `id` | bigint | Clave primaria |
-| `nombre` | varchar(100) | Nombre del departamento |
-| `pais_id` | bigint | FK → paises.id |
-| `created_at` | timestamp | Fecha de creación |
-| `updated_at` | timestamp | Fecha de actualización |
-
-#### 🏘️ Tabla: `municipios`
-| Campo | Tipo | Descripción |
-|-------|------|-------------|
-| `id` | bigint | Clave primaria |
-| `nombre` | varchar(100) | Nombre del municipio |
-| `departamento_id` | bigint | FK → departamentos.id |
-| `created_at` | timestamp | Fecha de creación |
-| `updated_at` | timestamp | Fecha de actualización |
-
-#### 🏢 Tabla: `empresas`
-| Campo | Tipo | Descripción |
-|-------|------|-------------|
-| `id` | bigint | Clave primaria |
-| `nit` | varchar(50) | Número de identificación tributaria (único) |
-| `razon_social` | varchar(200) | Razón social de la empresa |
-| `nombre_comercial` | varchar(200) | Nombre comercial |
-| `telefono` | varchar(20) | Teléfono de contacto |
-| `email` | varchar(150) | Correo electrónico |
-| `municipio_id` | bigint | FK → municipios.id |
-| `created_at` | timestamp | Fecha de creación |
-| `updated_at` | timestamp | Fecha de actualización |
-
-#### 👤 Tabla: `colaboradores`
-| Campo | Tipo | Descripción |
-|-------|------|-------------|
-| `id` | bigint | Clave primaria |
-| `nombre_completo` | varchar(200) | Nombre completo del colaborador |
-| `edad` | int | Edad (mínimo 18) |
-| `telefono` | varchar(20) | Teléfono de contacto |
-| `email` | varchar(150) | Correo electrónico |
-| `created_at` | timestamp | Fecha de creación |
-| `updated_at` | timestamp | Fecha de actualización |
-
-#### 🔗 Tabla: `colaborador_empresa` (Pivote)
-| Campo | Tipo | Descripción |
-|-------|------|-------------|
-| `colaborador_id` | bigint | FK → colaboradores.id (PK compuesta) |
-| `empresa_id` | bigint | FK → empresas.id (PK compuesta) |
-
----
-
-## 🚀 Instalación
-
-### Prerrequisitos
-
-- PHP 8.2 o superior
-- Composer
-- Node.js 18+ y npm/yarn
-- MySQL 8.0+
-- Git
-
-### Backend (Laravel)
+### 1. Clonar el Repositorio
 
 ```bash
-# Clonar el repositorio
 git clone https://github.com/FernandoCamargoUMG/rrhh.git
-cd rrhh/backend
+cd rrhh
+```
+
+### 2. Configurar Backend (API Laravel)
+
+```bash
+cd backend
 
 # Instalar dependencias
 composer install
 
 # Copiar archivo de configuración
 cp .env.example .env
-
-# Generar clave de aplicación
-php artisan key:generate
 
 # Configurar base de datos en .env
 # DB_CONNECTION=mysql
@@ -237,204 +73,264 @@ php artisan key:generate
 # DB_USERNAME=root
 # DB_PASSWORD=
 
-# Ejecutar migraciones
-php artisan migrate
+# Generar clave de aplicación
+php artisan key:generate
 
-# Poblar base de datos con datos de prueba
-php artisan db:seed
+# Crear base de datos
+mysql -u root -p -e "CREATE DATABASE rrhh"
+
+# Ejecutar migraciones y seeders
+php artisan migrate --seed
 
 # Iniciar servidor de desarrollo
 php artisan serve
 ```
 
-El servidor estará disponible en: `http://127.0.0.1:8000`
+El backend estará disponible en: `http://127.0.0.1:8000`
 
-### Frontend Web (React + TypeScript)
+### 3. Configurar Frontend Web
 
 ```bash
-# Navegar a la carpeta frontend
-cd frontend
+cd ../frontend
 
 # Instalar dependencias
 npm install
+
+# Configurar URL del API (opcional)
+# Editar src/config/api.ts si el backend está en otra URL
 
 # Iniciar servidor de desarrollo
 npm run dev
 ```
 
-### Aplicación Móvil (React Native)
+El panel web estará disponible en: `http://localhost:5173`
+
+### 4. Configurar App Móvil
 
 ```bash
-# Navegar a la carpeta mobile
-cd mobile
+cd ../mobileapp
 
 # Instalar dependencias
 npm install
 
-# Iniciar con Expo
+# Configurar URL del API
+# Editar src/core/infrastructure/api/client.ts
+# Para Android: http://10.0.2.2:8000/api
+# Para iOS: http://localhost:8000/api
+# Para dispositivo físico: http://[IP_LOCAL]:8000/api
+
+# Iniciar Expo
 npx expo start
 ```
 
----
+Para ejecutar la app:
+- Presiona `a` para Android emulator
+- Presiona `i` para iOS simulator
+- Escanea el QR con Expo Go en dispositivo físico
 
-## 🔌 API Endpoints
+## Manual de Usuario
 
-### Base URL
+### Panel Web Administrativo
+
+#### Credenciales de Acceso por Defecto
 ```
-http://127.0.0.1:8000/api
-```
-
-### 🌍 Países
-
-| Método | Endpoint | Descripción |
-|--------|----------|-------------|
-| `GET` | `/paises` | Listar todos los países |
-| `POST` | `/paises` | Crear nuevo país |
-| `GET` | `/paises/{id}` | Obtener país específico |
-| `PUT` | `/paises/{id}` | Actualizar país |
-| `DELETE` | `/paises/{id}` | Eliminar país |
-
-### 🏛️ Departamentos
-
-| Método | Endpoint | Descripción |
-|--------|----------|-------------|
-| `GET` | `/departamentos` | Listar todos los departamentos |
-| `POST` | `/departamentos` | Crear nuevo departamento |
-| `GET` | `/departamentos/{id}` | Obtener departamento específico |
-| `PUT` | `/departamentos/{id}` | Actualizar departamento |
-| `DELETE` | `/departamentos/{id}` | Eliminar departamento |
-
-### 🏘️ Municipios
-
-| Método | Endpoint | Descripción |
-|--------|----------|-------------|
-| `GET` | `/municipios` | Listar todos los municipios |
-| `POST` | `/municipios` | Crear nuevo municipio |
-| `GET` | `/municipios/{id}` | Obtener municipio específico |
-| `PUT` | `/municipios/{id}` | Actualizar municipio |
-| `DELETE` | `/municipios/{id}` | Eliminar municipio |
-
-### 🏢 Empresas
-
-| Método | Endpoint | Descripción |
-|--------|----------|-------------|
-| `GET` | `/empresas` | Listar todas las empresas |
-| `POST` | `/empresas` | Crear nueva empresa |
-| `GET` | `/empresas/{id}` | Obtener empresa específica |
-| `PUT` | `/empresas/{id}` | Actualizar empresa |
-| `DELETE` | `/empresas/{id}` | Eliminar empresa |
-
-### 👥 Colaboradores
-
-| Método | Endpoint | Descripción |
-|--------|----------|-------------|
-| `GET` | `/colaboradores` | Listar todos los colaboradores |
-| `POST` | `/colaboradores` | Crear nuevo colaborador |
-| `GET` | `/colaboradores/{id}` | Obtener colaborador específico |
-| `PUT` | `/colaboradores/{id}` | Actualizar colaborador |
-| `DELETE` | `/colaboradores/{id}` | Eliminar colaborador |
-| `POST` | `/colaboradores/{id}/empresas` | Asociar empresas a colaborador |
-| `GET` | `/colaboradores/{id}/empresas` | Obtener empresas de un colaborador |
-
-### 📝 Ejemplo de Requests
-
-#### Crear Empresa
-```json
-POST /api/empresas
-Content-Type: application/json
-
-{
-  "nit": "12345678-9",
-  "razon_social": "Tecnología Avanzada S.A.",
-  "nombre_comercial": "TechAdvance",
-  "telefono": "2334-5678",
-  "email": "info@techadvance.com",
-  "municipio_id": 1
-}
+Email: admin@example.com
+Password: password
 ```
 
-#### Asociar Empresas a Colaborador
-```json
-POST /api/colaboradores/1/empresas
-Content-Type: application/json
+#### Módulos Disponibles
 
-{
-  "empresa_ids": [1, 2, 3]
-}
+**1. Gestión de Países**
+- Crear, editar, eliminar y listar países
+- Validación de nombres únicos
+
+**2. Gestión de Departamentos**
+- Administrar departamentos asociados a países
+- Selección de país mediante selector desplegable
+- Visualización de relaciones jerárquicas
+
+**3. Gestión de Municipios**
+- Crear municipios vinculados a departamentos
+- Selectores en cascada (País → Departamento → Municipio)
+- Filtrado automático basado en selección superior
+
+**4. Gestión de Empresas**
+- Registro completo: NIT, razón social, nombre comercial
+- Información de contacto: teléfono y email
+- Asignación de ubicación geográfica (municipio)
+- Validación de NIT único
+
+**5. Gestión de Colaboradores**
+- Registro de colaboradores: nombre, edad, teléfono, email
+- Validación de edad mínima (18 años)
+- Visualización en tabla responsive
+
+**6. Asociación Colaborador-Empresa**
+- Vincular colaboradores con una o múltiples empresas
+- Gestión de relaciones muchos a muchos
+- Actualización dinámica de asociaciones
+
+**7. Dashboard**
+- Estadísticas generales del sistema
+- Resumen de entidades registradas
+- Acceso rápido a módulos principales
+
+#### Navegación
+
+El panel incluye un menú lateral con acceso a todos los módulos. Cada módulo presenta:
+- Lista de registros con paginación
+- Botones de acción (Crear, Editar, Eliminar)
+- Formularios con validación en tiempo real
+- Mensajes de confirmación para operaciones destructivas
+
+### Aplicación Móvil
+
+#### Funcionalidades
+
+**1. Inicio de Sesión**
+- Autenticación con email y contraseña
+- Uso de las mismas credenciales que el panel web
+- Token JWT almacenado localmente
+
+**2. Lista de Colaboradores**
+- Visualización de todos los colaboradores registrados
+- Información resumida: nombre, edad, teléfono, email
+- Actualización mediante pull-to-refresh
+- Botones de acción en cada tarjeta
+
+**3. Registro de Colaboradores**
+- Formulario simplificado de 4 campos
+- Validaciones en tiempo real
+- Asociación automática a empresa principal
+
+**4. Edición de Colaboradores**
+- Tap en icono de editar en cualquier tarjeta
+- Formulario pre-llenado con datos actuales
+- Actualización inmediata tras confirmar
+
+**5. Eliminación de Colaboradores**
+- Tap en icono de eliminar
+- Confirmación antes de eliminar
+- Actualización automática de la lista
+
+#### Notas Importantes
+
+- La asociación de colaboradores con empresas específicas debe realizarse desde el panel web
+- La app móvil está optimizada para operaciones rápidas en campo
+- Los cambios se sincronizan automáticamente con el backend
+
+## Estructura de la Base de Datos
+
+### Tablas Principales
+
+**paises**
+- id, nombre
+
+**departamentos**
+- id, nombre, pais_id
+
+**municipios**
+- id, nombre, departamento_id
+
+**empresas**
+- id, nit, razon_social, nombre_comercial, telefono, email, municipio_id
+
+**colaboradores**
+- id, nombre_completo, edad, telefono, email
+
+**colaborador_empresa** (tabla pivote)
+- colaborador_id, empresa_id
+
+**users** (autenticación)
+- id, name, email, password
+
+## Endpoints del API
+
+Consulta el archivo `backend/Endpoints_Doc.md` para documentación completa de todos los endpoints disponibles.
+
+### Principales Endpoints
+
+```
+GET    /api/paises
+GET    /api/departamentos
+GET    /api/municipios
+GET    /api/empresas
+GET    /api/colaboradores
+POST   /api/colaboradores
+PUT    /api/colaboradores/{id}
+DELETE /api/colaboradores/{id}
+POST   /api/auth/login
+POST   /api/auth/logout
 ```
 
----
+## Solución de Problemas
 
-## 📊 Progreso del Proyecto
+### Backend no inicia
+- Verificar que MySQL esté corriendo
+- Confirmar credenciales en archivo .env
+- Ejecutar `php artisan config:clear`
 
-### ✅ Completado
+### Frontend no conecta con API
+- Verificar que el backend esté corriendo en puerto 8000
+- Revisar configuración de CORS en backend
+- Confirmar URL del API en archivos de configuración
 
-- [x] Configuración inicial de Laravel 12
-- [x] Modelos Eloquent con relaciones
-- [x] Migraciones de base de datos
-- [x] Seeders con datos de prueba
-- [x] Controladores API con validaciones
-- [x] Rutas API RESTful
-- [x] CRUD completo para todas las entidades
-- [x] Relación muchos-a-muchos colaborador-empresa
-- [x] Documentación de API
+### App móvil no conecta
+- Para emulador Android: usar `http://10.0.2.2:8000/api`
+- Para dispositivo físico: usar IP local de la computadora
+- Verificar que el dispositivo esté en la misma red
+- Deshabilitar firewall temporalmente para pruebas
 
-### 🚧 En Progreso
+### Errores de permisos
+- Ejecutar `chmod -R 777 storage bootstrap/cache` en backend (Linux/Mac)
+- En Windows, verificar permisos de escritura en carpetas
 
-- [ ] Autenticación con Laravel Sanctum
-- [ ] Frontend Web con React + TypeScript
-- [ ] Aplicación móvil con React Native
-- [ ] Tests unitarios y de integración
-- [ ] Documentación de despliegue
+## Tecnologías Utilizadas
 
-### 📈 Estado General
+### Backend
+- Laravel 12
+- MySQL 8
+- JWT Authentication (tymon/jwt-auth)
+- Laravel Sanctum
 
-| Componente | Progreso |
-|-----------|----------|
-| Backend API | ![100%](https://progress-bar.dev/100) |
-| Autenticación | ![10%](https://progress-bar.dev/10) |
-| Frontend Web | ![0%](https://progress-bar.dev/0) |
-| App Móvil | ![0%](https://progress-bar.dev/0) |
-| **Total** | ![35%](https://progress-bar.dev/35) |
+### Frontend Web
+- React 18
+- TypeScript
+- Vite
+- Axios
+- React Router DOM
+- TailwindCSS
 
----
+### App Móvil
+- React Native 0.76+
+- Expo SDK 52
+- TypeScript
+- React Navigation 7
+- AsyncStorage
+- Axios
 
-## 📚 Documentación Adicional
+## Comandos Útiles
 
-- [API_TESTS.md](backend/API_TESTS.md) - Guía completa de pruebas de endpoints
-- [api-tests.http](backend/api-tests.http) - Colección REST Client para VS Code
+### Backend
+```bash
+php artisan migrate:fresh --seed  # Reiniciar base de datos
+php artisan route:list            # Listar todas las rutas
+php artisan tinker                # Consola interactiva
+```
 
----
+### Frontend
+```bash
+npm run build    # Construir para producción
+npm run preview  # Previsualizar build de producción
+```
 
-## 🤝 Contribuir
+### App Móvil
+```bash
+npx expo start --clear    # Iniciar limpiando cache
+eas build --platform android  # Construir APK
+```
 
-Las contribuciones son bienvenidas. Por favor:
+## Contacto y Soporte
 
-1. Fork el proyecto
-2. Crea una rama para tu feature (`git checkout -b feature/AmazingFeature`)
-3. Commit tus cambios (`git commit -m 'Add some AmazingFeature'`)
-4. Push a la rama (`git push origin feature/AmazingFeature`)
-5. Abre un Pull Request
-
----
-
-## 📄 Licencia
-
-Este proyecto es de uso educativo.
-
----
-
-## 👨‍💻 Autor
-
-**Fernando Camargo**
-- GitHub: [@FernandoCamargoUMG](https://github.com/FernandoCamargoUMG)
-
----
-
-<div align="center">
-
-**⭐ Si este proyecto te fue útil, considera darle una estrella ⭐**
-
-Hecho con ❤️ para el curso de Desarrollo de Aplicaciones
-
-</div>
+Desarrollado por: Fernando Camargo
+Año: 2025

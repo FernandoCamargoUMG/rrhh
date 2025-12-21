@@ -2,7 +2,7 @@
 
 Servidor: `http://127.0.0.1:8000`
 
-## 📋 PAÍSES
+## PAÍSES
 
 ### Listar todos los países
 ```bash
@@ -41,7 +41,7 @@ DELETE http://127.0.0.1:8000/api/paises/6
 
 ---
 
-## 🏛️ DEPARTAMENTOS
+## DEPARTAMENTOS
 
 ### Listar todos los departamentos
 ```bash
@@ -82,7 +82,7 @@ DELETE http://127.0.0.1:8000/api/departamentos/8
 
 ---
 
-## 🏘️ MUNICIPIOS
+## MUNICIPIOS
 
 ### Listar todos los municipios
 ```bash
@@ -123,7 +123,7 @@ DELETE http://127.0.0.1:8000/api/municipios/10
 
 ---
 
-## 🏢 EMPRESAS
+## EMPRESAS
 
 ### Listar todas las empresas
 ```bash
@@ -172,7 +172,7 @@ DELETE http://127.0.0.1:8000/api/empresas/5
 
 ---
 
-## 👥 COLABORADORES
+## COLABORADORES
 
 ### Listar todos los colaboradores
 ```bash
@@ -217,7 +217,7 @@ DELETE http://127.0.0.1:8000/api/colaboradores/8
 
 ---
 
-## 🔗 ASOCIACIONES COLABORADOR-EMPRESA
+## ASOCIACIONES COLABORADOR-EMPRESA
 
 ### Obtener empresas de un colaborador
 ```bash
@@ -246,7 +246,7 @@ Content-Type: application/json
 
 ---
 
-## 🧪 Pruebas con cURL (Terminal)
+## Pruebas con cURL (Terminal)
 
 ### Listar países
 ```bash
@@ -269,7 +269,7 @@ curl -X POST http://127.0.0.1:8000/api/colaboradores/1/empresas \
 
 ---
 
-## 📊 Datos de Prueba Disponibles
+## Datos de Prueba Disponibles
 
 ### Países (6)
 - Guatemala, El Salvador, Honduras, Nicaragua, Costa Rica, Panamá
@@ -294,7 +294,7 @@ Cada colaborador está asociado aleatoriamente con 1-3 empresas
 
 ---
 
-## ✅ Validaciones Implementadas
+## Validaciones Implementadas
 
 ### Países
 - nombre: requerido, máximo 100 caracteres
