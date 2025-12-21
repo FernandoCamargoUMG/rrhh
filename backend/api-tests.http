@@ -1,0 +1,198 @@
+### Variables
+@baseUrl = http://127.0.0.1:8000/api
+
+################################################################################
+### PAÍSES
+################################################################################
+
+### Listar todos los países
+GET {{baseUrl}}/paises
+
+### Obtener país específico
+GET {{baseUrl}}/paises/1
+
+### Crear país
+POST {{baseUrl}}/paises
+Content-Type: application/json
+
+{
+  "nombre": "México"
+}
+
+### Actualizar país
+PUT {{baseUrl}}/paises/1
+Content-Type: application/json
+
+{
+  "nombre": "Guatemala"
+}
+
+### Eliminar país
+DELETE {{baseUrl}}/paises/6
+
+################################################################################
+### DEPARTAMENTOS
+################################################################################
+
+### Listar todos los departamentos
+GET {{baseUrl}}/departamentos
+
+### Obtener departamento específico
+GET {{baseUrl}}/departamentos/1
+
+### Crear departamento
+POST {{baseUrl}}/departamentos
+Content-Type: application/json
+
+{
+  "nombre": "Izabal",
+  "pais_id": 1
+}
+
+### Actualizar departamento
+PUT {{baseUrl}}/departamentos/1
+Content-Type: application/json
+
+{
+  "nombre": "Guatemala",
+  "pais_id": 1
+}
+
+### Eliminar departamento
+DELETE {{baseUrl}}/departamentos/8
+
+################################################################################
+### MUNICIPIOS
+################################################################################
+
+### Listar todos los municipios
+GET {{baseUrl}}/municipios
+
+### Obtener municipio específico
+GET {{baseUrl}}/municipios/1
+
+### Crear municipio
+POST {{baseUrl}}/municipios
+Content-Type: application/json
+
+{
+  "nombre": "Amatitlán",
+  "departamento_id": 1
+}
+
+### Actualizar municipio
+PUT {{baseUrl}}/municipios/1
+Content-Type: application/json
+
+{
+  "nombre": "Ciudad de Guatemala",
+  "departamento_id": 1
+}
+
+### Eliminar municipio
+DELETE {{baseUrl}}/municipios/10
+
+################################################################################
+### EMPRESAS
+################################################################################
+
+### Listar todas las empresas
+GET {{baseUrl}}/empresas
+
+### Obtener empresa específica (con colaboradores)
+GET {{baseUrl}}/empresas/1
+
+### Crear empresa
+POST {{baseUrl}}/empresas
+Content-Type: application/json
+
+{
+  "nit": "88888888-8",
+  "razon_social": "Innovación Digital S.A.",
+  "nombre_comercial": "InnovaDigital",
+  "telefono": "2888-8888",
+  "email": "info@innovadigital.com",
+  "municipio_id": 1
+}
+
+### Actualizar empresa
+PUT {{baseUrl}}/empresas/1
+Content-Type: application/json
+
+{
+  "nit": "12345678-9",
+  "razon_social": "Tecnología Avanzada S.A.",
+  "nombre_comercial": "TechAdvance Pro",
+  "telefono": "2334-5678",
+  "email": "info@techadvance.com.gt",
+  "municipio_id": 1
+}
+
+### Eliminar empresa
+DELETE {{baseUrl}}/empresas/5
+
+################################################################################
+### COLABORADORES
+################################################################################
+
+### Listar todos los colaboradores
+GET {{baseUrl}}/colaboradores
+
+### Obtener colaborador específico (con empresas)
+GET {{baseUrl}}/colaboradores/1
+
+### Crear colaborador
+POST {{baseUrl}}/colaboradores
+Content-Type: application/json
+
+{
+  "nombre_completo": "Andrea Carolina Morales Vásquez",
+  "edad": 24,
+  "telefono": "5599-0011",
+  "email": "amorales@email.com"
+}
+
+### Actualizar colaborador
+PUT {{baseUrl}}/colaboradores/1
+Content-Type: application/json
+
+{
+  "nombre_completo": "Juan Carlos Pérez García",
+  "edad": 29,
+  "telefono": "5551-2345",
+  "email": "jperez@email.com"
+}
+
+### Eliminar colaborador
+DELETE {{baseUrl}}/colaboradores/8
+
+################################################################################
+### ASOCIACIONES COLABORADOR-EMPRESA
+################################################################################
+
+### Obtener empresas de un colaborador
+GET {{baseUrl}}/colaboradores/1/empresas
+
+### Asociar empresas a colaborador (reemplaza las asociaciones existentes)
+POST {{baseUrl}}/colaboradores/1/empresas
+Content-Type: application/json
+
+{
+  "empresa_ids": [1, 2, 3]
+}
+
+### Asociar diferentes empresas
+POST {{baseUrl}}/colaboradores/2/empresas
+Content-Type: application/json
+
+{
+  "empresa_ids": [2, 4]
+}
+
+### Remover todas las asociaciones (enviar array vacío)
+POST {{baseUrl}}/colaboradores/3/empresas
+Content-Type: application/json
+
+{
+  "empresa_ids": []
+}
