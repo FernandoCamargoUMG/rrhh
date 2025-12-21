@@ -1,12 +1,16 @@
 import { useState, useEffect } from 'react';
-import { empresaRepository, municipioRepository } from '@/core/infrastructure/repositories';
-import type { Empresa, Municipio, CreateEmpresaDto } from '@/core/domain/entities';
+import { empresaRepository, municipioRepository, paisRepository, departamentoRepository } from '@/core/infrastructure/repositories';
+import type { Empresa, Municipio, Pais, Departamento, CreateEmpresaDto } from '@/core/domain/entities';
 import type { ApiError } from '@/shared/types';
 import { Alert } from '@/shared/components';
 
 export default function EmpresasPage() {
     const [empresas, setEmpresas] = useState<Empresa[]>([]);
+    const [paises, setPaises] = useState<Pais[]>([]);
+    const [departamentos, setDepartamentos] = useState<Departamento[]>([]);
     const [municipios, setMunicipios] = useState<Municipio[]>([]);
+    const [selectedPaisId, setSelectedPaisId] = useState<number>(0);
+    const [selectedDepartamentoId, setSelectedDepartamentoId] = useState<number>(0);
     const [isLoading, setIsLoading] = useState(true);
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [editingEmpresa, setEditingEmpresa] = useState<Empresa | null>(null);
@@ -36,12 +40,12 @@ export default function EmpresasPage() {
     const loadData = async () => {
         try {
             setIsLoading(true);
-            const [empresasData, municipiosData] = await Promise.all([
+            const [empresasData, paisesData] = await Promise.all([
                 empresaRepository.getAll(),
-                municipioRepository.getAll(),
+                paisRepository.getAll(),
             ]);
             setEmpresas(empresasData);
-            setMunicipios(municipiosData);
+            setPaises(paisesData);
         } catch (error) {
             console.error('Error al cargar datos:', error);
         } finally {
@@ -49,7 +53,7 @@ export default function EmpresasPage() {
         }
     };
 
-    const handleOpenModal = (empresa?: Empresa) => {
+    const handleOpenModal = async (empresa?: Empresa) => {
         if (empresa) {
             setEditingEmpresa(empresa);
             setFormData({
@@ -60,6 +64,19 @@ export default function EmpresasPage() {
                 email: empresa.email,
                 municipio_id: empresa.municipio_id,
             });
+            
+            // Cargar departamentos y municipios para edición
+            if (empresa.municipio?.departamento?.pais_id) {
+                setSelectedPaisId(empresa.municipio.departamento.pais_id);
+                const depts = await departamentoRepository.getAll();
+                setDepartamentos(depts.filter(d => d.pais_id === empresa.municipio.departamento.pais_id));
+                
+                if (empresa.municipio.departamento_id) {
+                    setSelectedDepartamentoId(empresa.municipio.departamento_id);
+                    const munics = await municipioRepository.getAll();
+                    setMunicipios(munics.filter(m => m.departamento_id === empresa.municipio.departamento_id));
+                }
+            }
         } else {
             setEditingEmpresa(null);
             setFormData({
@@ -68,8 +85,12 @@ export default function EmpresasPage() {
                 nombre_comercial: '',
                 telefono: '',
                 email: '',
-                municipio_id: municipios[0]?.id || 0,
+                municipio_id: 0,
             });
+            setSelectedPaisId(0);
+            setSelectedDepartamentoId(0);
+            setDepartamentos([]);
+            setMunicipios([]);
         }
         setErrors({});
         setIsModalOpen(true);
@@ -240,7 +261,7 @@ export default function EmpresasPage() {
                 <button
                     onClick={() => handleOpenModal()}
                     className="flex items-center justify-center gap-2 px-4 py-2 bg-primary-600 hover:bg-primary-700 text-white rounded-lg transition-colors whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed"
-                    disabled={municipios.length === 0}
+                    disabled={paises.length === 0}
                 >
                     <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
@@ -280,6 +301,12 @@ export default function EmpresasPage() {
                                             Nombre Comercial
                                         </th>
                                         <th className="px-6 py-3 text-left text-sm font-medium" style={{ color: '#e5e5e5' }}>
+                                            País
+                                        </th>
+                                        <th className="px-6 py-3 text-left text-sm font-medium" style={{ color: '#e5e5e5' }}>
+                                            Departamento
+                                        </th>
+                                        <th className="px-6 py-3 text-left text-sm font-medium" style={{ color: '#e5e5e5' }}>
                                             Municipio
                                         </th>
                                         <th className="px-6 py-3 text-right text-sm font-medium" style={{ color: '#e5e5e5' }}>
@@ -303,6 +330,12 @@ export default function EmpresasPage() {
                                             </td>
                                             <td className="px-6 py-4 text-sm" style={{ color: '#a3a3a3' }}>
                                                 {empresa.nombre_comercial}
+                                            </td>
+                                            <td className="px-6 py-4 text-sm" style={{ color: '#a3a3a3' }}>
+                                                {empresa.municipio?.departamento?.pais?.nombre || 'N/A'}
+                                            </td>
+                                            <td className="px-6 py-4 text-sm" style={{ color: '#a3a3a3' }}>
+                                                {empresa.municipio?.departamento?.nombre || 'N/A'}
                                             </td>
                                             <td className="px-6 py-4 text-sm" style={{ color: '#a3a3a3' }}>
                                                 {empresa.municipio?.nombre || 'N/A'}
@@ -401,6 +434,18 @@ export default function EmpresasPage() {
                                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                                             </svg>
                                             <span style={{ color: '#a3a3a3' }}>NIT: {empresa.nit}</span>
+                                        </div>
+                                        <div className="flex items-center gap-2">
+                                            <svg className="w-4 h-4 flex-shrink-0" style={{ color: '#a3a3a3' }} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                            </svg>
+                                            <span className="truncate" style={{ color: '#a3a3a3' }}>{empresa.municipio?.departamento?.pais?.nombre || 'N/A'}</span>
+                                        </div>
+                                        <div className="flex items-center gap-2">
+                                            <svg className="w-4 h-4 flex-shrink-0" style={{ color: '#a3a3a3' }} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
+                                            </svg>
+                                            <span className="truncate" style={{ color: '#a3a3a3' }}>{empresa.municipio?.departamento?.nombre || 'N/A'}</span>
                                         </div>
                                         <div className="flex items-center gap-2">
                                             <svg className="w-4 h-4 flex-shrink-0" style={{ color: '#a3a3a3' }} fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -577,33 +622,105 @@ export default function EmpresasPage() {
                                 )}
                             </div>
 
-                            <div>
-                                <label className="block text-sm font-medium mb-2" style={{ color: '#e5e5e5' }}>
-                                    Municipio
-                                </label>
-                                <select
-                                    value={formData.municipio_id}
-                                    onChange={(e) => setFormData({ ...formData, municipio_id: Number(e.target.value) })}
-                                    className="w-full px-4 py-2 rounded-lg border focus:outline-none focus:ring-2 focus:ring-primary-600"
-                                    style={{
-                                        backgroundColor: '#141414',
-                                        color: '#e5e5e5',
-                                        borderColor: errors.municipio_id ? '#ef4444' : '#2a2a2a',
-                                    }}
-                                    disabled={isSaving}
-                                >
-                                    <option value="">Selecciona un municipio</option>
-                                    {municipios.map((municipio) => (
-                                        <option key={municipio.id} value={municipio.id}>
-                                            {municipio.nombre}
-                                        </option>
-                                    ))}
-                                </select>
-                                {errors.municipio_id && (
-                                    <p className="mt-1 text-sm" style={{ color: '#ef4444' }}>
-                                        {errors.municipio_id}
-                                    </p>
-                                )}
+                            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                                <div>
+                                    <label className="block text-sm font-medium mb-2" style={{ color: '#e5e5e5' }}>
+                                        País
+                                    </label>
+                                    <select
+                                        value={selectedPaisId}
+                                        onChange={async (e) => {
+                                            const paisId = Number(e.target.value);
+                                            setSelectedPaisId(paisId);
+                                            setSelectedDepartamentoId(0);
+                                            setFormData({ ...formData, municipio_id: 0 });
+                                            setDepartamentos([]);
+                                            setMunicipios([]);
+                                            
+                                            if (paisId > 0) {
+                                                const depts = await departamentoRepository.getAll();
+                                                setDepartamentos(depts.filter(d => d.pais_id === paisId));
+                                            }
+                                        }}
+                                        className="w-full px-4 py-2 rounded-lg border focus:outline-none focus:ring-2 focus:ring-primary-600"
+                                        style={{
+                                            backgroundColor: '#141414',
+                                            color: '#e5e5e5',
+                                            borderColor: '#2a2a2a',
+                                        }}
+                                        disabled={isSaving}
+                                    >
+                                        <option value="0">Selecciona un país</option>
+                                        {paises.map((pais) => (
+                                            <option key={pais.id} value={pais.id}>
+                                                {pais.nombre}
+                                            </option>
+                                        ))}
+                                    </select>
+                                </div>
+
+                                <div>
+                                    <label className="block text-sm font-medium mb-2" style={{ color: '#e5e5e5' }}>
+                                        Departamento
+                                    </label>
+                                    <select
+                                        value={selectedDepartamentoId}
+                                        onChange={async (e) => {
+                                            const deptId = Number(e.target.value);
+                                            setSelectedDepartamentoId(deptId);
+                                            setFormData({ ...formData, municipio_id: 0 });
+                                            setMunicipios([]);
+                                            
+                                            if (deptId > 0) {
+                                                const munics = await municipioRepository.getAll();
+                                                setMunicipios(munics.filter(m => m.departamento_id === deptId));
+                                            }
+                                        }}
+                                        className="w-full px-4 py-2 rounded-lg border focus:outline-none focus:ring-2 focus:ring-primary-600"
+                                        style={{
+                                            backgroundColor: '#141414',
+                                            color: '#e5e5e5',
+                                            borderColor: '#2a2a2a',
+                                        }}
+                                        disabled={isSaving || selectedPaisId === 0}
+                                    >
+                                        <option value="0">Selecciona un departamento</option>
+                                        {departamentos.map((departamento) => (
+                                            <option key={departamento.id} value={departamento.id}>
+                                                {departamento.nombre}
+                                            </option>
+                                        ))}
+                                    </select>
+                                </div>
+
+                                <div>
+                                    <label className="block text-sm font-medium mb-2" style={{ color: '#e5e5e5' }}>
+                                        Municipio
+                                    </label>
+                                    <select
+                                        value={formData.municipio_id}
+                                        onChange={(e) => setFormData({ ...formData, municipio_id: Number(e.target.value) })}
+                                        className="w-full px-4 py-2 rounded-lg border focus:outline-none focus:ring-2 focus:ring-primary-600"
+                                        style={{
+                                            backgroundColor: '#141414',
+                                            color: '#e5e5e5',
+                                            borderColor: errors.municipio_id ? '#ef4444' : '#2a2a2a',
+                                        }}
+                                        disabled={isSaving || selectedDepartamentoId === 0}
+                                    >
+                                        <option value="0">Selecciona un municipio</option>
+                                        {municipios.map((municipio) => (
+                                            <option key={municipio.id} value={municipio.id}>
+                                                {municipio.nombre}
+                                            </option>
+                                        ))}
+                                    </select>
+                                    {errors.municipio_id && (
+                                        <p className="mt-1 text-sm" style={{ color: '#ef4444' }}>
+                                            {errors.municipio_id}
+                                        </p>
+                                    )}
+                                </div>
                             </div>
 
                             <div className="flex gap-3 pt-4">

@@ -12,7 +12,9 @@ class EmpresaController extends Controller
      */
     public function index()
     {
-        return Empresa::with('municipio')->get();
+        return Empresa::with([
+            'municipio.departamento.pais'
+        ])->get();
     }
 
     /**
@@ -38,7 +40,10 @@ class EmpresaController extends Controller
      */
     public function show(string $id)
     {
-        $empresa = Empresa::with(['municipio', 'colaboradores'])->findOrFail($id);
+        $empresa = Empresa::with([
+            'municipio.departamento.pais',
+            'colaboradores'
+        ])->findOrFail($id);
         return response()->json($empresa);
     }
 
